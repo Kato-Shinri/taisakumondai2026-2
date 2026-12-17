@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>情報Ⅰ 第2回 第3問｜最短経路探索トレース</title>
+<style>
+*{box-sizing:border-box}body{font:16px system-ui,-apple-system,"Meiryo",sans-serif;background:#f0f4f8;color:#17283b;margin:0}main{max-width:1440px;margin:auto;padding:22px}h1{font-size:26px;margin:0 0 6px}h2{font-size:17px;margin:0 0 10px}p{margin:8px 0}section{background:white;border:1px solid #d5dee8;border-radius:12px;padding:14px;margin:10px 0}.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}button,input,select{font:inherit;padding:8px 11px;border:1px solid #b4c4d5;border-radius:6px;background:white;color:inherit}button{cursor:pointer}button:hover:not(:disabled){background:#e5effb}button:disabled{opacity:.4;cursor:default}button.primary{background:#1659a5;color:white}button.primary:hover{background:#104887}input[type=number]{width:65px;text-align:center;padding:6px 3px}input[type=range]{flex:1;padding:0;min-width:100px}label{display:inline-flex;align-items:center;gap:4px}#speed{padding:6px}.layout{display:grid;grid-template-columns:minmax(480px,1fr) minmax(480px,1fr);gap:14px;align-items:start}.layout>section,.layout>div>section:first-child{margin-top:0}.code{font:14px/1.58 "Consolas","Courier New",monospace;overflow:auto;white-space:pre}.line{padding:2px 6px;border-left:4px solid transparent;display:flex;gap:8px;min-height:24px}.ln{color:#7a8998;min-width:30px;user-select:none}.active{background:#fff0ad;border-color:#e5a600}.active .ln{color:#804c00;font-weight:bold}.matrices{display:grid;grid-template-columns:1fr 1fr;gap:12px}.matrix{width:100%;border-collapse:separate;border-spacing:3px;font:16px "Consolas",monospace;table-layout:fixed;text-align:center}.matrix th{font:12px system-ui;color:#546b80;height:24px}.matrix td{height:36px;border:1px solid #ccdae6;border-radius:5px;background:#f7fafc;font-weight:bold;color:#244057}.matrix td.zero{color:#8b9bac;font-weight:normal}.matrix td.read{background:#e8dcff;outline:2px solid #986bd7;outline-offset:-2px;color:#45316e}.matrix td.write{background:#fff0ad;outline:2px solid #dfa100;outline-offset:-2px;color:#754600}.matrix td.best{background:#d8f4e3;outline:2px solid #2c9466;outline-offset:-2px;color:#17603f}.matrix th.axis{color:#1659a5;font-weight:bold;background:#edf4fc;border-radius:4px}.matrix-title{font: bold 15px Consolas,monospace;margin:0 0 3px}.legend{display:flex;flex-wrap:wrap;gap:12px;color:#53677b;font-size:12px;margin-top:8px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}.vars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.var{background:#eef3f8;padding:7px;border-radius:5px;min-width:0}.var small{display:block;font:12px monospace;color:#526578}.var strong{font:bold 20px monospace}.var.changed{background:#fff0ad}.var.fixed{background:#e8eef5}.phase{display:flex;gap:5px}.phase span{flex:1;text-align:center;background:#e7edf3;padding:8px;border-radius:6px;font-size:14px}.phase .current{background:#1659a5;color:white;font-weight:bold}#message{background:#eaf3fc;border-left:4px solid #1659a5;padding:12px;min-height:52px;font-size:16px}#count{font:14px monospace;font-variant-numeric:tabular-nums}#error{color:#b91c1c;font-size:13px;margin:4px 0 0}#graph{width:100%;height:auto;display:block;max-height:240px}#routeResult{font-size:23px;font-weight:bold;color:#16704a;text-align:center;min-height:32px}#candidates{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:6px 0}.candidate{padding:7px 10px;border:1px solid #d5dee8;border-radius:7px;background:#f7fafc;font-size:14px;display:flex;justify-content:space-between;align-items:center}.candidate b{font-size:18px;font-variant-numeric:tabular-nums}.candidate.best{background:#dbf3e4;border-color:#8ec4a4;color:#16704a}.note{font-size:13px;color:#586c80;line-height:1.6}.resultnote{font-size:13px;text-align:center;color:#53677b;margin-top:3px}.settings{justify-content:space-between}.settings .controls{gap:8px}.station{font-size:13px;font-weight:bold}details{margin:10px 0;color:#53677b;font-size:13px}summary{cursor:pointer;font-weight:bold}.right-layout{display:grid;gap:0}.matrix-wrap{min-width:0}#operation{font:14px/1.5 Consolas,monospace;min-height:22px;color:#1659a5;margin:5px 0 0;overflow-wrap:anywhere}.graphbox{padding-bottom:6px}.control-title{font-weight:bold;margin-right:4px}.min-note{font-size:12px;color:#627487;margin-top:6px}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}.layout>div{display:flex;flex-direction:column}.layout>section{order:2}.layout>div{order:1}.code{font-size:13px}.vars{grid-template-columns:repeat(4,1fr)}}@media(max-width:560px){main{padding:10px}h1{font-size:21px}.matrices{grid-template-columns:1fr}.phase{flex-wrap:wrap}.phase span{flex-basis:46%}.vars{grid-template-columns:repeat(3,1fr)}.controls button{font-size:13px;padding:7px}.matrix td{height:31px}}
+</style>
+</head>
+<body>
+<main>
+<h1>情報Ⅰ　第2回 第3問｜最短経路探索</h1>
+<p>路線図を2次元配列に表し、A駅からD駅までの最短時間を求めるプログラムを1行ずつ実行します。</p>
+<section>
+  <div class="controls settings"><div class="controls"><span class="control-title">駅間の移動時間（分）</span>
+  <label>A–B <input id="ab" type="number" min="1" max="49" step="1" value="5"></label>
+  <label>A–C <input id="ac" type="number" min="1" max="49" step="1" value="6"></label>
+  <label>B–D <input id="bd" type="number" min="1" max="49" step="1" value="4"></label>
+  <label>C–D <input id="cd" type="number" min="1" max="49" step="1" value="2"></label>
+  <button id="load">設定して実行準備</button></div><div class="controls"><button data-example="5,6,4,2">原題の値</button><button data-example="3,6,2,4">B経由が最短</button><button data-example="5,6,3,2">同じ時間</button></div></div>
+  <p id="error" role="alert"></p>
+</section>
+<div class="phase" id="phase"><span>① 初期化</span><span>② 直接移動時間</span><span>③ 経由ルートの合計</span><span>④ 最小値の探索</span></div>
+<section>
+  <div class="controls"><button id="reset">最初</button><button id="prev">◀ 戻る</button><button id="play" class="primary">▶ 自動再生</button><button id="next">次へ ▶</button><label>速度 <select id="speed"><option value="1800">ゆっくり</option><option value="900" selected>標準</option><option value="300">速い</option></select></label><input type="range" id="seek" min="0" value="0" aria-label="実行位置"><span id="count"></span></div>
+  <p id="message" aria-live="polite"></p>
+</section>
+<div class="layout">
+<section><h2>完成プログラム（原題の疑似言語）</h2><div class="code" id="code"></div><div class="note">配列の添字は1から始まり、1＝A、2＝B、3＝C、4＝D。Graph_data は直接の接続時間、Time_data は計算した移動時間を記録する。</div></section>
+<div class="right-layout">
+<section class="graphbox"><h2>路線図</h2><canvas id="graph" width="840" height="300" role="img" aria-label="A駅、B駅、C駅、D駅の路線図"></canvas><div id="candidates"></div><div id="routeResult" aria-live="polite">—</div><div class="resultnote" id="resultnote">プログラムの終了時に最短ルートを表示</div></section>
+<section><div class="matrices"><div class="matrix-wrap"><h2 class="matrix-title">Graph_data</h2><div class="note">直接移動時間（固定）</div><table class="matrix" id="graphData" aria-label="Graph_data"></table></div><div class="matrix-wrap"><h2 class="matrix-title">Time_data</h2><div class="note">計算した合計移動時間</div><table class="matrix" id="timeData" aria-label="Time_data"></table></div></div>
+<div class="legend"><span><i style="background:#e8dcff"></i>参照したセル</span><span><i style="background:#fff0ad"></i>書き込んだセル</span><span><i style="background:#d8f4e3"></i>最短時間のセル</span></div><p id="operation"></p></section>
+<section><h2>変数の値</h2><div class="vars" id="vars"></div></section>
+</div>
+</div>
+<details><summary>このプログラムの適用範囲</summary><p>原題の4駅・経由駅1つの路線図を対象とする簡略化した探索です。一般のグラフで任意の経由駅を探索するダイクストラ法そのものではありません。各辺の時間は1～49分に制限し、最短時間の初期値99より2辺の合計が小さくなるようにしています。同じ時間の候補がある場合、条件が min &gt; data のため先に見つかった経由駅を保持します。</p></details>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const names=['','A','B','C','D'];
+const zero=()=>Array.from({length:5},()=>Array(5).fill(0));
+function makeGraph(w){const g=zero();[[1,2,w[0]],[1,3,w[1]],[2,4,w[2]],[3,4,w[3]]].forEach(([a,b,t])=>g[a][b]=g[b][a]=t);return g;}
+function codeLines(g){return [
+ '# グラフデータ',
+ 'Graph_data = ['+g.slice(1).map(r=>'['+r.slice(1).join(', ')+']').join(',\n              ')+']',
+ 'Time_data = [[0, 0, 0, 0],\n             [0, 0, 0, 0],\n             [0, 0, 0, 0],\n             [0, 0, 0, 0]]',
+ 'start = 1',
+ 'destination = 4',
+ '',
+ 'i を 1 から 4 まで 1 ずつ増やしながら繰り返す：',
+ '    data = Graph_data[start][i]',
+ '    もし data > 0 ならば：',
+ '        Time_data[start][i] = Time_data[start][i] + data',
+ 'j を 1 から 4 まで 1 ずつ増やしながら繰り返す：',
+ '    data = Time_data[start][j]',
+ '    もし data > 0 ならば：',
+ '        もし Graph_data[j][destination] > 0 ならば：',
+ '            Time_data[j][destination] =\n                Graph_data[j][destination] + data',
+ 'min = 99',
+ 'pos = 99',
+ 'i を 1 から 4 まで 1 ずつ増やしながら繰り返す：',
+ '    data = Time_data[i][destination]',
+ '    もし data > 0 かつ min > data ならば：',
+ '        min = data',
+ '        pos = i',
+ '',
+ '最短ルートを表示()'
+];}
+function build(weights){
+ const G=makeGraph(weights),T=zero(),frames=[];
+ const v={start:null,destination:null,i:null,j:null,data:null,min:null,pos:null};
+ let phase=0,graphReady=false,timeReady=false;
+ function snap(line,msg,opt={}){frames.push({line,msg,phase,graphReady,timeReady,t:T.map(r=>r.slice()),v:{...v},reads:[],writes:[],edges:[],...opt});}
+ const read=(m,r,c)=>({m,r,c}), edge=(a,b)=>[a,b];
+ snap(0,'実行前：路線図の接続時間から配列を作ります。');
+ graphReady=true;snap(2,'Graph_data に直接接続の移動時間を格納。接続がない場合と同じ駅は0。');
+ timeReady=true;snap(3,'Time_data をすべて0で初期化する。');
+ v.start=1;snap(4,'出発駅 start に1（A駅）を代入する。');
+ v.destination=4;snap(5,'到着駅 destination に4（D駅）を代入する。');
+ phase=1;
+ for(let i=1;i<=4;i++){
+  v.i=i;
+  snap(7,'i = '+i+'（'+names[i]+'駅）。A駅からの直接接続を調べる。');
+  v.data=G[v.start][i];
+  const reads=[read('g',v.start,i)],edges=v.data>0?[edge(v.start,i)]:[];
+  snap(8,'Graph_data[1]['+i+'] = '+v.data+' を data に代入。',{reads,edges,op:'data = '+v.data});
+  snap(9,'data > 0 の判定：'+(v.data>0?'真。直接接続がある。':'偽。処理しない。'),{reads,edges});
+  if(v.data>0){
+   const old=T[v.start][i];T[v.start][i]=old+v.data;
+   snap(10,'直接移動時間を Time_data[1]['+i+'] に記録する。',{reads:[read('t',1,i)],writes:[read('t',1,i)],edges,op:'Time_data[1]['+i+'] = '+old+' + '+v.data+' = '+T[1][i]});
+  }
+ }
+ snap(7,'最初の繰り返し終了。A→B、A→C の時間が記録された。');
+ phase=2;
+ for(let j=1;j<=4;j++){
+  v.j=j;
+  snap(11,'j = '+j+'（'+names[j]+'駅）。経由駅の候補を調べる。');
+  v.data=T[v.start][j];
+  let reads=[read('t',1,j)],edges=v.data>0?[edge(1,j)]:[];
+  snap(12,'Time_data[1]['+j+'] = '+v.data+' を data に代入。',{reads,edges,op:'data = '+v.data});
+  snap(13,'data > 0 の判定：'+(v.data>0?'真。A駅から到達できる。':'偽。経由駅にはできない。'),{reads,edges});
+  if(v.data>0){
+   const d=G[j][v.destination];reads=[read('g',j,4)];edges=d>0?[edge(1,j),edge(j,4)]:[edge(1,j)];
+   snap(14,'Graph_data['+j+'][4] > 0 の判定：'+(d>0?'真。D駅へ直接接続できる。':'偽。D駅への直接接続がない。'),{reads,edges});
+   if(d>0){
+    T[j][4]=d+v.data;
+    snap(15,names[j]+'駅を経由する合計時間を記録。'+v.data+' + '+d+' = '+T[j][4]+'分。',{reads:[read('g',j,4),read('t',1,j)],writes:[read('t',j,4)],edges,op:'Time_data['+j+'][4] = '+d+' + '+v.data+' = '+T[j][4]});
+   }
+  }
+ }
+ snap(11,'2番目の繰り返し終了。2つの候補ルートの合計時間が求まった。');
+ phase=3;
+ v.min=99;snap(16,'min を99で初期化する（移動時間として使わない値）。');
+ v.pos=99;snap(17,'pos を99で初期化する（まだ経由駅は未確定）。');
+ for(let i=1;i<=4;i++){
+  v.i=i;snap(18,'i = '+i+'（'+names[i]+'駅）。D駅への合計時間を比較する。');
+  v.data=T[i][4];let reads=[read('t',i,4)],edges=v.data>0?[edge(1,i),edge(i,4)]:[];
+  snap(19,'Time_data['+i+'][4] = '+v.data+' を data に代入する。',{reads,edges,op:'data = '+v.data});
+  let condition=v.data>0&&v.min>v.data;
+  snap(20,'data > 0 かつ min > data：'+(condition?'真。現在の最短時間より短い。':v.data===0?'偽。候補ルートがない。':v.min===v.data?'偽。同じ時間なので先の候補を保持する。':'偽。現在の最短時間以上。'),{reads,edges,op:v.data+' > 0 かつ '+v.min+' > '+v.data+' → '+(condition?'真':'偽')});
+  if(condition){
+   v.min=v.data;snap(21,'min を '+v.data+' 分に更新する。',{reads,edges,op:'min = '+v.min});
+   v.pos=i;snap(22,'pos に '+i+'（'+names[i]+'駅）を記録する。',{reads,edges,op:'pos = '+i});
+  }
+ }
+ snap(18,'探索終了。最短時間と経由駅が決定した。');
+ snap(24,'最短ルートを表示する。A → '+names[v.pos]+' → D、'+v.min+'分。',{out:{time:v.min,via:v.pos},edges:[edge(1,v.pos),edge(v.pos,4)]});
+ return {G,frames,lines:codeLines(G)};
+}
+let model,pos=0,timer=null;
+function div(cls,str){const e=document.createElement('div');e.className=cls;e.textContent=str;return e;}
+function matrix(id,arr,m,ready,f){const tab=$(id);tab.replaceChildren();const head=document.createElement('tr');const blank=document.createElement('th');blank.textContent='駅';head.append(blank);for(let c=1;c<=4;c++){let th=document.createElement('th');th.textContent=names[c]+'('+c+')';if([...f.reads,...f.writes].some(x=>x.m===m&&x.c===c))th.className='axis';head.append(th)}tab.append(head);for(let r=1;r<=4;r++){let tr=document.createElement('tr'),th=document.createElement('th');th.textContent=names[r]+'('+r+')';if([...f.reads,...f.writes].some(x=>x.m===m&&x.r===r))th.className='axis';tr.append(th);for(let c=1;c<=4;c++){let td=document.createElement('td');td.textContent=ready?arr[r][c]:'—';let classes=[];if(!ready||arr[r][c]===0)classes.push('zero');if(f.reads.some(x=>x.m===m&&x.r===r&&x.c===c))classes.push('read');if(f.writes.some(x=>x.m===m&&x.r===r&&x.c===c))classes.push('write');if(m==='t'&&f.out&&r===f.out.via&&c===4)classes.push('best');td.className=classes.join(' ');tr.append(td)}tab.append(tr)}}
+function draw(f){const canvas=$('graph'),ctx=canvas.getContext('2d');const W=840,H=300;ctx.clearRect(0,0,W,H);const pts={1:[100,150],2:[420,48],3:[420,252],4:[740,150]};const pairs=[[1,2],[1,3],[2,4],[3,4]];
+ for(const [a,b] of pairs){let [x,y]=pts[a],[xx,yy]=pts[b],on=f.edges.some(([u,v])=>(u===a&&v===b)||(u===b&&v===a)),color=f.out&&on?'#168452':on?'#986bd7':'#91a8be';ctx.strokeStyle=color;ctx.lineWidth=on?7:4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(xx,yy);ctx.stroke();let mx=(x+xx)/2,my=(y+yy)/2;ctx.fillStyle='white';ctx.fillRect(mx-41,my-20,82,40);ctx.fillStyle=on?color:'#435d73';ctx.font='bold 25px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(model.G[a][b]+'分',mx,my);}
+ for(let i=1;i<=4;i++){let [x,y]=pts[i],active=f.edges.some(p=>p.includes(i)),selected=f.out&&[1,4,f.out.via].includes(i);ctx.beginPath();ctx.arc(x,y,34,0,2*Math.PI);ctx.fillStyle=selected?'#168452':active?'#986bd7':i===1||i===4?'#1659a5':'#eef3f8';ctx.fill();ctx.strokeStyle=selected?'#168452':active?'#986bd7':'#1659a5';ctx.lineWidth=3;ctx.stroke();ctx.font='bold 28px system-ui';ctx.fillStyle=selected||active||i===1||i===4?'white':'#1659a5';ctx.fillText(names[i],x,y);ctx.font='15px system-ui';ctx.fillStyle='#566e82';if(i===1||i===4)ctx.fillText(i===1?'出発 (1)':'到着 (4)',x,y+53);else ctx.fillText('('+i+')',x,y+(i===2?49:-49));}
+}
+function render(){let f=model.frames[pos],old=model.frames[Math.max(0,pos-1)];$('code').replaceChildren(...model.lines.map((l,i)=>{let el=div('line'+(i+1===f.line?' active':''),'');el.append(div('ln',String(i+1).padStart(2,'0')),div('',l||' '));return el}));matrix('graphData',model.G,'g',f.graphReady,f);matrix('timeData',f.t,'t',f.timeReady,f);draw(f);
+ $('vars').replaceChildren(...Object.entries(f.v).map(([k,x])=>{let el=div('var'+(x!==old.v[k]?' changed':''),'');let a=document.createElement('small'),b=document.createElement('strong');a.textContent=k;b.textContent=x==null?'—':x;el.append(a,b);return el}));$('message').textContent=f.msg;$('operation').textContent=f.op||'';
+ $('candidates').replaceChildren(...[2,3].map(i=>{let t=f.t[i][4],el=div('candidate'+(f.out&&f.out.via===i?' best':''),'');const value=document.createElement('b');value.textContent=t?t+' 分':'未計算';el.append(div('','A → '+names[i]+' → D'),value);return el}));
+ $('routeResult').textContent=f.out?'A → '+names[f.out.via]+' → D　'+f.out.time+'分':'—';$('resultnote').textContent=f.out?'最短経路（pos = '+f.out.via+'、min = '+f.out.time+'）':'プログラムの終了時に最短ルートを表示';
+ [...$('phase').children].forEach((el,i)=>el.classList.toggle('current',i===f.phase));$('seek').value=pos;$('count').textContent=pos+' / '+(model.frames.length-1);$('prev').disabled=pos===0;$('next').disabled=pos===model.frames.length-1;
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ 自動再生';}
+function move(n){pos=Math.max(0,Math.min(n,model.frames.length-1));render();if(pos===model.frames.length-1)stop();}
+function play(){if(timer!==null){stop();return}if(pos===model.frames.length-1)move(0);$('play').textContent='Ⅱ 一時停止';timer=setInterval(()=>move(pos+1),Number($('speed').value));}
+function load(){stop();let w=['ab','ac','bd','cd'].map(id=>Number($(id).value));if(w.some(x=>!Number.isInteger(x)||x<1||x>49)){$('error').textContent='各移動時間は1～49の整数を入力してください。';return;} $('error').textContent='';model=build(w);$('seek').max=model.frames.length-1;move(0);}
+$('load').onclick=load;$('reset').onclick=()=>{stop();move(0)};$('prev').onclick=()=>{stop();move(pos-1)};$('next').onclick=()=>{stop();move(pos+1)};$('play').onclick=play;$('seek').oninput=()=>{stop();move(Number($('seek').value))};$('speed').onchange=()=>{if(timer!==null){stop();play()}};document.querySelectorAll('[data-example]').forEach(b=>b.onclick=()=>{b.dataset.example.split(',').forEach((x,i)=>$(['ab','ac','bd','cd'][i]).value=x);load()});['ab','ac','bd','cd'].forEach(id=>$(id).onkeydown=e=>{if(e.key==='Enter')load()});load();
+</script>
+</body>
+</html>
